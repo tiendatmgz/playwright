@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 9 – API + Table + Filter</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --card: #121826;
+      --text: #e6e9ef;
+      --muted: #9aa4b2;
+      --accent: #6cf2c2;
+      --danger: #ff6b6b;
+      --border: #1f2937;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto;
+      background: linear-gradient(120deg, #0b0f14, #0e1320);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    h1 { font-size: 28px; margin-bottom: 12px; }
+    .card {
+      background: rgba(18,24,38,.9);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 20px 40px rgba(0,0,0,.35);
+    }
+    .toolbar {
+      display: grid; grid-template-columns: 1fr 160px 120px 120px; gap: 12px;
+      margin-bottom: 12px;
+    }
+    input, select, button {
+      background: #0f1524; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; outline: none;
+    }
+    input::placeholder { color: var(--muted); }
+    button.primary { background: #102a24; border-color: #1b4d41; }
+    button.danger { background: #2a1010; border-color: #4d1b1b; }
+    button:disabled { opacity: .6; }
+    .status { margin: 8px 0; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      text-align: left; font-weight: 600; font-size: 13px;
+      color: var(--muted); padding: 10px; border-bottom: 1px solid var(--border);
+    }
+    tbody td {
+      padding: 10px; border-bottom: 1px solid var(--border);
+    }
+    tbody tr:hover { background: rgba(108,242,194,.06); }
+    .badge { padding: 4px 8px; border-radius: 999px; font-size: 12px; }
+    .ok { background: #0f2a22; color: var(--accent); }
+    .err { background: #2a1010; color: var(--danger); }
+    .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+    .pagination { display: flex; gap: 8px; }
+    .hint { margin-top: 14px; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Day 9 – Fetch API → Render Table → Filter / Sort / Pagination</h1>
+    <div class="card">
+      <div class="toolbar">
+        <input id="q" placeholder="Search name / email…" />
+        <select id="company">
+          <option value="">All company</option>
+        </select>
+        <select id="sort">
+          <option value="name-asc">Name ↑</option>
+          <option value="name-desc">Name ↓</option>
+        </select>
+        <button id="reload" class="primary">Reload</button>
+      </div>
+      <div class="status" id="status">Idle</div>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Company</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="footer">
+        <div class="status" id="count">0 items</div>
+        <div class="pagination">
+          <button id="prev">Prev</button>
+          <button id="next">Next</button>
+        </div>
+      </div>
+      <div class="hint">
+        Bài tập: debounce search • handle loading/error • empty state • anti-pattern locator.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = 'https://jsonplaceholder.typicode.com/users';
+    const state = { all: [], page: 1, size: 5 };
+
+    const $ = (id) => document.getElementById(id);
+
+    async function load() {
+      setStatus('Loading…');
+      try {
+        const res = await fetch(API);
+        if (!res.ok) throw new Error('Network');
+        state.all = await res.json();
+        fillCompany();
+        render();
+        setStatus('Loaded');
+      } catch (e) {
+        setStatus('Error');
+        renderError();
+      }
+    }
+
+    function fillCompany() {
+      const set = new Set(state.all.map(u => u.company?.name));
+      for (const c of set) {
+        const op = document.createElement('option');
+        op.value = c; op.textContent = c; $('company').appendChild(op);
+      }
+    }
+
+    function filtered() {
+      const q = $('q').value.toLowerCase();
+      const c = $('company').value;
+      let arr = state.all.filter(u =>
+        (!q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)) &&
+        (!c || u.company?.name === c)
+      );
+      const [k, d] = $('sort').value.split('-');
+      arr.sort((a,b) => d === 'asc' ? a[k].localeCompare(b[k]) : b[k].localeCompare(a[k]));
+      return arr;
+    }
+
+    function render() {
+      const arr = filtered();
+      const start = (state.page - 1) * state.size;
+      const pageItems = arr.slice(start, start + state.size);
+      const tb = $('tbody'); tb.innerHTML = '';
+      for (const u of pageItems) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${u.id}</td>
+          <td>${u.name}</td>
+          <td>${u.email}</td>
+          <td>${u.company?.name}</td>
+          <td><span class="badge ok">ACTIVE</span></td>`;
+        tb.appendChild(tr);
+      }
+      $('count').textContent = `${arr.length} items`;
+    }
+
+    function renderError() {
+      const tb = $('tbody'); tb.innerHTML = '';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td colspan="5"><span class="badge err">FAILED TO LOAD</span></td>`;
+      tb.appendChild(tr);
+    }
+
+    function setStatus(t) { $('status').textContent = t; }
+
+    $('reload').onclick = load;
+    $('q').oninput = () => { state.page = 1; render(); };
+    $('company').onchange = () => { state.page = 1; render(); };
+    $('sort').onchange = render;
+    $('prev').onclick = () => { state.page = Math.max(1, state.page - 1); render(); };
+    $('next').onclick = () => { state.page++; render(); };
+
+    load();
+  </script>
+</body>
+</html>
