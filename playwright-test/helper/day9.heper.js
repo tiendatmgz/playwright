@@ -1,6 +1,6 @@
 //@ts-check
 import { API_URL } from '../config/day9.config';
-import { UserApiPage } from '../pages/day9.page'
+import { UserApiPage } from '../pages/day9.page';
 
 /**
  * @param {import('@playwright/test').Page} page  

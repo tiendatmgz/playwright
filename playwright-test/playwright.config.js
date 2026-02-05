@@ -75,9 +75,9 @@ export default defineConfig({
   /* Run your local dev server before starting the tests */
   webServer: {
     // command: 'npm run start',
+    command: 'npx live-server . --port=5500',
       // command: 'npx live-server "./playwright/playwright-dev/DAY 1 – MINI HTML LAB" --port=5501',
 
-    command: 'npx live-server . --port=5500',
     
     // url: 'http://127.0.0.1:5500',
     url: BASE_URL,

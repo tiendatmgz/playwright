@@ -2,9 +2,11 @@
 import { test, expect } from '@playwright/test';
 import { UserApiPage } from '../pages/day9.page';
 import { getUserApi, getTotalRows } from '../helper/day9.heper';
-test.describe(() => {
+test.describe('DAY 9 – USER API',() => {
     test.beforeEach('Navigation', async ({ page }) => {
         await page.goto('/index-day9.html');
+        // await page.goto('/web/index-day9.html');
+
     })
     test.describe('GET API FIRST', () => {
 
@@ -65,4 +67,3 @@ test.describe(() => {
         await expect(userPage.allRow.first()).toBeVisible();
     });
 });
-
