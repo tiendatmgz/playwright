@@ -43,7 +43,7 @@ export class UserApiPage {
      */
     async fillSearch(value) {
         if (value !== undefined) await this.search.fill(value)
-        this.search.blur();
+        await this.search.blur();
     }
 
     async waitLoading() {
@@ -57,7 +57,16 @@ export class UserApiPage {
         await this.pendingStatus.waitFor({ state: 'attached' });
         await expect(this.pendingStatus).toHaveText(/Loaded/)
     }
-
+    async waitNoData() {
+        await this.pendingStatus.waitFor({ state: 'visible' });
+        await this.pendingStatus.waitFor({ state: 'attached' });
+        await expect(this.pendingStatus).toHaveText(/No data/)
+    }
+    async waitError() {
+        await this.pendingStatus.waitFor({ state: 'visible' });
+        await this.pendingStatus.waitFor({ state: 'attached' });
+        await expect(this.pendingStatus).toHaveText(/Error/)
+    }
     async goNextIfCan() {
         if (await this.getBtn('Next').isDisabled()) return false;
         await this.getBtn('Next').click();
@@ -100,7 +109,7 @@ export class UserApiPage {
             case 'companyName':
                 return this.companyName
             default:
-                throw new Error(`[Unknown select]: ${name}`);;
+                throw new Error(`[Unknown select]: ${name}`);
         }
     }
 

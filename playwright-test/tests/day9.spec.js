@@ -1,8 +1,8 @@
 //@ts-check
 import { test, expect } from '@playwright/test';
 import { UserApiPage } from '../pages/day9.page';
-import { getUserApi, getTotalRows } from '../helper/day9.heper';
-test.describe('DAY 9 – USER API',() => {
+import { getUserApi, getTotalRows, nextIfCan, nextCount } from '../helper/day9.helper';
+test.describe('DAY 9 – USER API', () => {
     test.beforeEach('Navigation', async ({ page }) => {
         await page.goto('/index-day9.html');
         // await page.goto('/web/index-day9.html');
@@ -66,4 +66,52 @@ test.describe('DAY 9 – USER API',() => {
         await userPage.waitLoaded();
         await expect(userPage.allRow.first()).toBeVisible();
     });
+
+    // bài 3
+    test('NEXT PAGE render đúng data', async ({ page }) => {
+        const userPage = new UserApiPage(page);
+        await userPage.waitLoading();
+        await userPage.waitLoaded();
+        const firstRow = userPage.table.first().locator('tbody tr').first()
+        const page1Text = await firstRow.textContent()
+        // console.log(page1Text)
+        await userPage.clickBtn('Next')
+        // @ts-ignore
+        await expect(firstRow).not.toHaveText(page1Text)
+    });
+    test('PREV disabled ở page đầu', async ({ page }) => {
+        const userPage = new UserApiPage(page);
+        await userPage.waitLoading();
+        await userPage.waitLoaded();
+        await expect(userPage.prevBtn).toBeDisabled()
+    });
+
+    test('NEXT disabled ở page cuối', async ({ page }) => {
+        const userPage = new UserApiPage(page);
+        await nextIfCan(page);
+        await expect(userPage.getBtn('Next')).toBeDisabled()
+    });
+    test('Pagination reset khi filter', async ({ page }) => {
+        const userPage = new UserApiPage(page);
+        await nextCount(page, 1);
+        await userPage.waitLoading();
+        await userPage.waitLoaded();
+        const firstRow = userPage.table.first().locator('tbody tr').first()
+        const page1Text = await firstRow.textContent()
+        userPage.fillSearch('ch')
+        await userPage.waitLoading();
+        await userPage.waitLoaded();
+        // @ts-ignore
+        await expect(firstRow).not.toHaveText(page1Text)
+    });
+    test('SORT – name asc', async ({ page }) => {
+        const userPage = new UserApiPage(page);
+        await userPage.waitLoading()
+        await userPage.waitLoaded()
+        await userPage.setSelectOption('sortName', 'name-asc');
+        await userPage.waitLoading()
+        await userPage.waitLoaded()
+        const names = userPage.allRow.locator('td:nth-child(1)')
+        console.log(names);
+    })
 });

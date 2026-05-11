@@ -1,6 +1,6 @@
 // @ts-check
 import { defineConfig, devices } from '@playwright/test';
-import { BASE_URL } from './config/day9.config';
+import { BASE_URL, BASE_URL2 } from './config/day9.config';
 /**
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
@@ -28,7 +28,8 @@ export default defineConfig({
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
     // baseURL: 'http://127.0.0.1:5500',
-    baseURL:BASE_URL,
+    // baseURL: BASE_URL,
+    baseURL: BASE_URL2,
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
@@ -76,11 +77,11 @@ export default defineConfig({
   webServer: {
     // command: 'npm run start',
     command: 'npx live-server . --port=5500',
-      // command: 'npx live-server "./playwright/playwright-dev/DAY 1 – MINI HTML LAB" --port=5501',
+    // command: 'npx live-server "./playwright/playwright-dev/DAY 1 – MINI HTML LAB" --port=5501',
 
-    
+
     // url: 'http://127.0.0.1:5500',
-    url: BASE_URL,
+    url: BASE_URL2,
     reuseExistingServer: !process.env.CI,
   },
 });

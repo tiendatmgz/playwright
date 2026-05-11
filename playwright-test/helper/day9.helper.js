@@ -34,4 +34,24 @@ async function getUserApi(request) {
     return await request.get(`${API_URL}/users`);
 }
 
-export { getTotalRows, getUserApi } 
+/**
+ * @param {import('@playwright/test').Page} page  
+ */
+async function nextIfCan(page) {
+    const userApiPage = new UserApiPage(page)
+    while (await userApiPage.nextBtn.isEnabled()) {
+        await userApiPage.clickBtn('Next')
+    }
+}
+/**
+* @param {number} count 
+* @param {import('@playwright/test').Page} page  
+*/
+async function nextCount(page, count) {
+    const userApiPage = new UserApiPage(page)
+    for (let i = 0; i < count; i++) {
+        await userApiPage.clickBtn('Next')
+    }
+}
+// function 
+export { getTotalRows, getUserApi, nextIfCan, nextCount } 

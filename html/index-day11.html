@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Pokemon Dashboard</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #0f172a;
+            color: white;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        input,
+        select,
+        button {
+            padding: 8px;
+            border-radius: 5px;
+            border: none;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .poke {
+            background: #334155;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        img {
+            width: 80px;
+        }
+
+        .status {
+            margin: 10px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>🔥 Pokemon Dashboard</h2>
+
+        <div class="card">
+            <div class="toolbar">
+                <input id="search" placeholder="Search pokemon..." />
+                <select id="type">
+                    <option value="">All Type</option>
+                    <option value="grass">Grass</option>
+                    <option value="fire">Fire</option>
+                    <option value="water">Water</option>
+                </select>
+                <button id="reload">Reload</button>
+            </div>
+
+            <div id="status" class="status">Idle</div>
+
+            <div id="list" class="grid"></div>
+
+            <div style="margin-top:10px">
+                <button id="prev">Prev</button>
+                <button id="next">Next</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        const API = 'https://pokeapi.co/api/v2/pokemon?limit=300';
+        let all = [];
+        let page = 0;
+        const SIZE = 6;
+
+        const $ = id => document.getElementById(id);
+
+        function setStatus(t) {
+            $('status').textContent = t;
+        }
+
+        async function fetchPokemonDetail(url) {
+            const res = await fetch(url);
+            return await res.json();
+        }
+
+        async function load() {
+            setStatus('Loading...');
+            $('list').innerHTML = '';
+
+            try {
+                const res = await fetch(API);
+                const data = await res.json();
+
+                const details = await Promise.all(
+                    data.results.map(p => fetchPokemonDetail(p.url))
+                );
+
+                all = details;
+
+                setTimeout(() => {
+                    page = 0;
+                    render();
+                }, 800);
+
+            } catch (e) {
+                setStatus('Error');
+            }
+        }
+
+        function filtered() {
+            const keyword = $('search').value.toLowerCase();
+            const type = $('type').value;
+
+            return all.filter(p => {
+                const matchName = p.name.includes(keyword);
+                const matchType = !type || p.types.some(t => t.type.name === type);
+                return matchName && matchType;
+            });
+        }
+
+        function render() {
+            const arr = filtered();
+
+            const start = page * SIZE;
+            const items = arr.slice(start, start + SIZE);
+
+            $('list').innerHTML = '';
+
+            items.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'poke';
+                div.innerHTML = `
+      <img src="${p.sprites.front_default}" />oooo
+      <div>${p.name}</div>
+      <div>${p.types.map(t => t.type.name).join(', ')}</div>
+      <div>HP: ${p.stats[0].base_stat}</div>
+    `;
+                $('list').appendChild(div);
+            });
+
+            if (arr.length === 0) {
+                setStatus('No data');
+            } else {
+                setStatus('Loaded');
+            }
+
+            $('prev').disabled = page === 0;
+            $('next').disabled = start + SIZE >= arr.length;
+        }
+
+        $('reload').onclick = load;
+        $('search').oninput = () => { page = 0; render(); };
+        $('type').onchange = () => { page = 0; render(); };
+
+        $('prev').onclick = () => { page--; render(); };
+        $('next').onclick = () => { page++; render(); };
+
+        load();
+    </script>
+
+</body>
+
+</html>
